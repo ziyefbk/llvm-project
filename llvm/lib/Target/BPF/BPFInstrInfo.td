@@ -71,6 +71,7 @@ def BPFHasLdsx : Predicate<"Subtarget->hasLdsx()">;
 def BPFHasMovsx : Predicate<"Subtarget->hasMovsx()">;
 def BPFHasBswap : Predicate<"Subtarget->hasBswap()">;
 def BPFHasSdivSmod : Predicate<"Subtarget->hasSdivSmod()">;
+def BPFHasMulVariants : Predicate<"Subtarget->hasMulVariants()">;
 def BPFNoMovsx : Predicate<"!Subtarget->hasMovsx()">;
 def BPFNoBswap : Predicate<"!Subtarget->hasBswap()">;
 def BPFHasStoreImm : Predicate<"Subtarget->hasStoreImm()">;
@@ -398,6 +399,15 @@ let isAsCheapAsAMove = 1 in {
   let Predicates = [BPFHasSdivSmod] in {
     defm SDIV : ALU<BPF_DIV, 1, "s/=", sdiv>;
     defm SMOD : ALU<BPF_MOD, 1, "s%=", srem>;
+  }
+
+  // High-half multiply variants encoded via insn->off on BPF_MUL:
+  //   off == 1  UHMUL:  dst = ((u128)dst * (u128)src) >> 64
+  //   off == 2  SHMUL:  dst = ((i128)dst * (i128)src) >> 64
+  // Same lowering as MUL; only the off-field differs in the encoding.
+  let Predicates = [BPFHasMulVariants] in {
+    defm UHMUL : ALU<BPF_MUL, 1, "uh*=", mul>;
+    defm SHMUL : ALU<BPF_MUL, 2, "h*=", mul>;
   }
 }
 

@@ -267,6 +267,10 @@ public:
         .Case("ll", true)
         .Case("skb", true)
         .Case("s", true)
+        .Case("uh", true)  // UHMUL prefix: unsigned high-half multiply
+        .Case("h", true)   // SHMUL prefix: signed high-half multiply
+        .Case("uh*=", true) // UHMUL full mnemonic: unsigned high-half multiply
+        .Case("h*=", true)  // SHMUL full mnemonic: signed high-half multiply
         .Case("atomic_fetch_add", true)
         .Case("atomic_fetch_and", true)
         .Case("atomic_fetch_or", true)
